@@ -140,5 +140,33 @@ class GameOverTests(unittest.TestCase):
         self.assertEqual(self.game.secret, 5)
 
 
+class AfterGameOverTests(unittest.TestCase):
+    """Требование 8: после окончания партии guess не меняет attempts_left и is_won."""
+
+    def assert_state_unchanged(self, g, inputs):
+        attempts_before = g.attempts_left
+        won_before = g.is_won
+        for raw in inputs:
+            g.guess(raw)
+            self.assertEqual(g.attempts_left, attempts_before, f"ввод {raw!r}")
+            self.assertEqual(g.is_won, won_before, f"ввод {raw!r}")
+
+    def test_calls_after_win_do_not_change_state(self):
+        g = game.Game(1, rng=FixedRng(5))
+        self.assertEqual(g.guess("5"), game.RESULT_WIN)
+        self.assertTrue(g.is_over)
+        self.assertTrue(g.is_won)
+        self.assert_state_unchanged(g, ["5", "1", "abc", "11", "0"])
+
+    def test_calls_after_loss_do_not_change_state(self):
+        g = game.Game(1, rng=FixedRng(5))
+        for _ in range(4):
+            g.guess("1")
+        self.assertTrue(g.is_over)
+        self.assertFalse(g.is_won)
+        self.assertEqual(g.attempts_left, 0)
+        self.assert_state_unchanged(g, ["5", "1", "abc", "11", "0"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,9 @@ class Game:
 
     def guess(self, raw_input):
         """Проверяет попытку и возвращает результат для показа игроку."""
+        if self.is_over:
+            return RESULT_INVALID
+
         try:
             value = int(raw_input)
         except (TypeError, ValueError):
